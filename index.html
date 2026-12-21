@@ -72,8 +72,13 @@ var DEPLOY = 'AKfycbyklEXZ0t5kjrdZaMQmMh4a-7vjzbjEkgZzJrK14iQgxhWzRMhaT5CF9md556
 
   var splash = document.getElementById('splash');
   function hide(){ splash.className = 'gone'; }
-  // الرسائل: لا تُقبل إلا من إطار Google الذي يعرض الموقع
+  // لا تُقبل الرسائل إلا من إطار الموقع المفتوح داخل هذه الصفحة، لا من أي نافذة أخرى
+  function fromFrame(w, frame) {
+    for (var i = 0; w && i < 6; i++) { if (w === frame.contentWindow) return true; if (w === w.parent) return false; w = w.parent; }
+    return false;
+  }
   window.addEventListener('message', function(ev){
+    if (!fromFrame(ev.source, f)) return;
     if (!/^https:\/\/[a-z0-9-]+\.script\.googleusercontent\.com$/.test(ev.origin) && !/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(ev.origin)) return;
     var m = ev.data; if (!m || !m.fath) return;
     frameWin = ev.source; frameOrigin = ev.origin;
